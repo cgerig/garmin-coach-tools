@@ -9,6 +9,54 @@ Two small command-line tools that connect **Garmin Connect** to an AI running co
 
 I built these to let Claude Code coach my marathon training: every week it reads my Garmin data, adjusts the plan, and pushes the next week's workouts to my watch. They work just as well on their own from a terminal.
 
+## Why it's built this way
+
+Most training plans are a fixed PDF: week 7 says 13 miles whether you slept 4 hours, picked up a cold, or crushed last week's workouts. This project started as my own marathon build (a hybrid athlete going from ~15 to ~40 miles a week while still lifting) and was designed around two ideas.
+
+### 1. The workouts come from proven coaching methods, not invented ones
+
+Each session type is borrowed from a coach whose method has been tested on thousands of runners:
+
+| Idea | Where it comes from | How it shows up |
+|---|---|---|
+| Mostly easy running, a moderate dose of threshold and marathon pace, very little all-out work | Pyramidal / 80-20 intensity distribution (Seiler, Fitzgerald) | ~75–80% of miles easy, heart-rate capped; one or two quality sessions a week |
+| Threshold that's "comfortably hard", never a race | **Jack Daniels**: cruise intervals (5–6 min at threshold, 1 min jog) and steady 20-min threshold runs | The weekly threshold session alternates between the two; total time at threshold stays around 20–35 min |
+| Long runs that start slow and finish stronger, tempo inside a longer run, tune-up race, 2–3 week taper | **Pete Pfitzinger** (*Advanced Marathoning*) | Long runs carry marathon-pace miles late in the block; LT tempos in the specific phase; a half marathon as a fitness test |
+| Get comfortable at race pace by extending it, not by racing it | **Renato Canova**: "extension" of specific pace | Steady running at ~90% of marathon pace first, then marathon-pace blocks that grow, then 2×2–3 mi at MP with a steady float |
+| Don't run a full marathon plan and a full lifting plan at once | **Alex Viada** (hybrid training): minimum effective dose | Upper body keeps hypertrophy volume; legs get one heavy, low-volume session stacked on a hard day; lifting is cut before running when fatigue builds |
+| Speed without much risk | Strides instead of hard VO2 max work for a newer runner | 6×20 s fast-relaxed strides on easy days; a 5K time trial as the only all-out effort |
+
+That's also why the workout format looks the way it does: real warm-ups (10–20 min easy plus strides before anything hard), recoveries that are jogs rather than standing still, and pace targets as **bands** (at least 10 s/km wide), not single numbers to chase.
+
+### 2. The plan adapts to your body week by week
+
+A plan is only a starting point. Once a week (Sunday evening in my setup), an AI coach such as Claude Code runs a check-in:
+
+```
+sync_garmin.py  ->  last 7 days of runs + recovery data
+      |
+compare with the plan: what was done, missed, how key sessions went (pace AND heart rate)
+      |
+decide: PUSH / HOLD / PULL BACK  (using fixed rules, below)
+      |
+rewrite next week  ->  ./garmin push  ->  workouts on the watch
+```
+
+The decision uses the recovery signals your Garmin already measures, so training follows how your body is actually handling the stress, not just the calendar:
+
+- **Pull back** (next week 10–20% lighter, the hard session shortened, lifting trimmed first) when two or more show up: HRV status Low/Unbalanced for 3+ days, Training Readiness under 33 for 3+ days, sleep averaging under 6.5 h, a key workout missing its pace by more than 10 s/mi or running 5+ bpm higher heart rate at the same pace, easy runs feeling hard, or training load jumping more than ~40% in a week.
+- **Push** (a little more volume, or faster pace targets) only when key sessions hit their targets at a controlled effort, heart rate at those paces is steady or dropping, readiness is mostly good, and nothing hurts. Threshold pace can move as far as a well-recovered, on-target session proves; other paces move gradually.
+- **Hold** otherwise, which is most weeks.
+- **Stop** running for 2–3 days for any pain that changes your stride or lasts into the next morning. The coach never trains through pain.
+
+Guardrails keep it from getting carried away: weekly volume rises ~10% at most outside planned jumps, the long run grows ≤ 2 mi a week, missed runs aren't "made up", and two fitness tests (a 5K and a half marathon) reset paces from real results instead of guesses. Your own notes (effort 1–10, niggles, sleep, a big night out) go into a `notes.md` file so the coach doesn't mistake a hangover for overtraining.
+
+The coaching rulebook is in [`coach/CLAUDE.template.md`](coach/CLAUDE.template.md): copy it into your own training folder as `CLAUDE.md`, fill in your race and starting fitness, and save [`coach/checkin.md`](coach/checkin.md) as `.claude/commands/checkin.md` so `/checkin` runs the weekly review.
+
+### Why two tools instead of one
+
+Reading and writing are kept apart on purpose. The sync is read-only, so it's safe to run on a schedule. Anything that changes your Garmin calendar goes through `./garmin`, which only creates, schedules and unschedules workouts, prints exactly what it stored, and asks before removing anything.
+
 > Not affiliated with or endorsed by Garmin. Both tools use Garmin Connect's unofficial API through the open-source [python-garminconnect](https://github.com/cyberjunky/python-garminconnect) library by cyberjunky. Garmin can change that API at any time, which can break things until the library is updated.
 
 ## Safety
