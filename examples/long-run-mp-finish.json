@@ -1,0 +1,8 @@
+{
+  "name": "Long 12 mi, last 3 @ marathon pace",
+  "notes": "Start slow. Practise race fueling: a gel every 30-45 min.",
+  "steps": [
+    {"kind": "interval", "m": 14484, "pace": [354, 382], "desc": "9 mi easy"},
+    {"kind": "interval", "m": 4828, "pace": [313, 325], "desc": "3 mi at marathon pace, about 8:25-8:45 /mi"}
+  ]
+}

@@ -1,0 +1,4 @@
+#!/bin/sh
+# Small wrapper so you can run `./garmin push ...` from anywhere in the repo.
+DIR="$(cd "$(dirname "$0")" && pwd)"
+exec "$DIR/.venv/bin/python" -I "$DIR/garmin_tool.py" "$@"

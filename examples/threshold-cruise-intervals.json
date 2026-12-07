@@ -1,0 +1,16 @@
+{
+  "name": "Threshold: 4x6 min cruise intervals",
+  "notes": "Comfortably hard: you could do one more rep. First rep at the slow end of the range.",
+  "steps": [
+    {"kind": "warmup", "sec": 1200, "pace": [354, 382], "desc": "Easy, about 9:30-10:15 /mi. Press lap to start strides."},
+    {"repeat": 4, "steps": [
+      {"kind": "interval", "sec": 20, "desc": "Stride: fast and relaxed"},
+      {"kind": "recovery", "sec": 40, "desc": "Walk or jog"}
+    ]},
+    {"repeat": 4, "steps": [
+      {"kind": "interval", "sec": 360, "pace": [292, 304], "desc": "Threshold, about 7:50-8:10 /mi"},
+      {"kind": "recovery", "sec": 60, "desc": "Easy jog"}
+    ]},
+    {"kind": "cooldown", "sec": 600, "desc": "Easy"}
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "Easy 3 mi + strides",
+  "notes": "Conversational. Keep heart rate low; pace doesn't matter.",
+  "steps": [
+    {"kind": "interval", "m": 4828, "pace": [354, 382], "desc": "Easy, about 9:30-10:15 /mi"},
+    {"repeat": 6, "steps": [
+      {"kind": "interval", "sec": 20, "desc": "Stride"},
+      {"kind": "recovery", "sec": 60, "desc": "Walk back"}
+    ]}
+  ]
+}

@@ -1,0 +1,13 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.tmp
+
+# Your personal data and logins: never commit these
+garmin/
+workouts/
+garmin-tokens/
+.garminconnect/
+*.token
+garmin_tokens.json
